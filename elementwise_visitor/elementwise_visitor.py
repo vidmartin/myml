@@ -48,3 +48,6 @@ class ElementwiseVisitor(ABC, Generic[TReturn]):
     @abstractmethod
     def visit_squared_difference(self, obj: elementwise.ElementwiseSquaredDifference) -> TReturn:
         raise NotImplementedError()
+    @override
+    def visit_sigmoid(self, obj: elementwise.ElementwiseSigmoid) -> TReturn:
+        raise NotImplementedError()

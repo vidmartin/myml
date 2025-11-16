@@ -20,6 +20,10 @@ def one_hot_encode(arr: np.ndarray, n_classes: int):
 
     return ret
 
+def sigmoid(arr: np.ndarray):
+    """Calculate sigmoid elementwise."""
+    return np.ones(arr.shape) / (1 + np.exp(-arr))
+
 def log_sum_exp(arr: np.ndarray):
     """Perform LogSumExp along the last dimension."""
     maxima = arr.max(-1)

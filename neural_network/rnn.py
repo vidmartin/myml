@@ -14,6 +14,8 @@ INPUT_BIAS_PARAM_NAME = "input_bias"
 STATE_BIAS_PARAM_NAME = "state_bias"
 INITIAL_STATE_PARAM_NAME = "initial_state"
 
+# TODO: unit test
+
 class RNNModule(NeuralNetwork[nodes.TensorNode]):
     def __init__(
         self,

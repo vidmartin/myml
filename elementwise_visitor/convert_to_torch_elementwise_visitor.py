@@ -67,3 +67,7 @@ class ConvertToTorchElementwiseVisitor(ElementwiseVisitor):
     def visit_squared_difference(self, obj):
         lhs, rhs = self._deps
         return (lhs - rhs) ** 2
+    @override
+    def visit_sigmoid(self, obj):
+        dep, = self._deps
+        return torch.sigmoid(dep)

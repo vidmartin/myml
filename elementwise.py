@@ -4,6 +4,7 @@ from typing import *
 from abc import ABC, abstractmethod
 import dataclasses
 import numpy as np
+import utils
 from elementwise_visitor.elementwise_visitor import ElementwiseVisitor
 
 class ElementwiseFunction(ABC):
@@ -210,6 +211,20 @@ class ElementwiseScale(ElementwiseUnary):
     @override
     def accept(self, visitor):
         return visitor.visit_scale(self)
+    
+@dataclasses.dataclass
+class ElementwiseSigmoid(ElementwiseUnary):
+    @override
+    def _evaluate_unary_function(self, input):
+        return utils.sigmoid(input)
+    @override
+    def _evaluate_unary_derivative(self, input):
+        sigmoid = utils.sigmoid(input)
+        return sigmoid * (1 - sigmoid)
+    
+    @override
+    def accept(self, visitor):
+        return visitor.visit_sigmoid(self)
 
 @dataclasses.dataclass
 class ElementwiseReLU(ElementwiseUnary):
