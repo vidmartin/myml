@@ -33,6 +33,7 @@ class TensorNode(ABC):
         raise NotImplementedError()
     
     def get_gradients_against(self, leaves: list[ConstantNode], output_gradient: np.ndarray | None = None):
+        print(f"get_gradients_against called on {id(self) if not hasattr(self, 'label') else getattr(self, 'label')}")
         results = [np.zeros(leaf.get_shape()) for leaf in leaves]
         inputs_grads = self.get_input_gradients(output_gradient)
         for input_grad, input_ in zip(inputs_grads, self.get_direct_dependencies()):
