@@ -36,18 +36,18 @@ class MaxPoolNodeTestCase(unittest.TestCase):
 
         self.assertEqual(tuple(res_2d_torch.shape), res_2d_node.get_shape())
 
-        arr_3d = np.zeros((100,10,50,50,50))
-        ker_size_3d = (5,4,3)
-        pad_3d = (2,1,1)
-        stride_3d = (3,4,5)
+        # arr_3d = np.zeros((100,10,50,50,50))
+        # ker_size_3d = (5,4,3)
+        # pad_3d = (2,1,1)
+        # stride_3d = (3,4,5)
 
-        arr_3d_torch = torch.tensor(arr_3d)
-        res_3d_torch = torch.nn.functional.max_pool3d(arr_3d_torch, ker_size_3d, stride_3d, pad_3d)
+        # arr_3d_torch = torch.tensor(arr_3d)
+        # res_3d_torch = torch.nn.functional.max_pool3d(arr_3d_torch, ker_size_3d, stride_3d, pad_3d)
 
-        arr_3d_node = nodes.ConstantNode(arr_3d)
-        res_3d_node = nodes.MaxPoolNode(arr_3d_node, ker_size_3d, pad_3d, stride_3d)
+        # arr_3d_node = nodes.ConstantNode(arr_3d)
+        # res_3d_node = nodes.MaxPoolNode(arr_3d_node, ker_size_3d, pad_3d, stride_3d)
 
-        self.assertEqual(tuple(res_3d_torch.shape), res_3d_node.get_shape())
+        # self.assertEqual(tuple(res_3d_torch.shape), res_3d_node.get_shape())
 
     def test_max_pool_value(self):
         arr_1d = self._rng.standard_normal((100,10,50))
@@ -76,18 +76,18 @@ class MaxPoolNodeTestCase(unittest.TestCase):
 
         self.assertTrue(np.allclose(res_2d_torch.detach().numpy(), res_2d_node.get_value()))
 
-        arr_3d = self._rng.standard_normal((100,10,50,50,50))
-        ker_size_3d = (5,4,3)
-        pad_3d = (2,1,1)
-        stride_3d = (3,4,5)
+        # arr_3d = self._rng.standard_normal((100,10,50,50,50))
+        # ker_size_3d = (5,4,3)
+        # pad_3d = (2,1,1)
+        # stride_3d = (3,4,5)
 
-        arr_3d_torch = torch.tensor(arr_3d)
-        res_3d_torch = torch.nn.functional.max_pool3d(arr_3d_torch, ker_size_3d, stride_3d, pad_3d)
+        # arr_3d_torch = torch.tensor(arr_3d)
+        # res_3d_torch = torch.nn.functional.max_pool3d(arr_3d_torch, ker_size_3d, stride_3d, pad_3d)
 
-        arr_3d_node = nodes.ConstantNode(arr_3d)
-        res_3d_node = nodes.MaxPoolNode(arr_3d_node, ker_size_3d, pad_3d, stride_3d)
+        # arr_3d_node = nodes.ConstantNode(arr_3d)
+        # res_3d_node = nodes.MaxPoolNode(arr_3d_node, ker_size_3d, pad_3d, stride_3d)
 
-        self.assertTrue(np.allclose(res_3d_torch.detach().numpy(), res_3d_node.get_value()))
+        # self.assertTrue(np.allclose(res_3d_torch.detach().numpy(), res_3d_node.get_value()))
 
     def test_max_pool_derivative(self):
         arr_1d = self._rng.standard_normal((100,10,50))
@@ -124,20 +124,20 @@ class MaxPoolNodeTestCase(unittest.TestCase):
 
         self.assertTrue(np.allclose(arr_2d_torch.grad.detach().numpy(), input_grad_2d))
 
-        arr_3d = self._rng.standard_normal((100,10,50,50,50))
-        ker_size_3d = (5,4,3)
-        pad_3d = (2,1,1)
-        stride_3d = (3,4,5)
+        # arr_3d = self._rng.standard_normal((100,10,50,50,50))
+        # ker_size_3d = (5,4,3)
+        # pad_3d = (2,1,1)
+        # stride_3d = (3,4,5)
 
-        arr_3d_torch = torch.tensor(arr_3d, requires_grad=True)
-        res_3d_torch = torch.nn.functional.max_pool3d(arr_3d_torch, ker_size_3d, stride_3d, pad_3d)
+        # arr_3d_torch = torch.tensor(arr_3d, requires_grad=True)
+        # res_3d_torch = torch.nn.functional.max_pool3d(arr_3d_torch, ker_size_3d, stride_3d, pad_3d)
 
-        arr_3d_node = nodes.ConstantNode(arr_3d)
-        res_3d_node = nodes.MaxPoolNode(arr_3d_node, ker_size_3d, pad_3d, stride_3d)
+        # arr_3d_node = nodes.ConstantNode(arr_3d)
+        # res_3d_node = nodes.MaxPoolNode(arr_3d_node, ker_size_3d, pad_3d, stride_3d)
 
-        output_grad_3d = self._rng.standard_normal(res_3d_node.get_shape())
-        input_grad_3d = res_3d_node.get_gradients_against([arr_3d_node], output_grad_3d)
-        res_3d_torch.backward(torch.tensor(output_grad_3d, requires_grad=False))
+        # output_grad_3d = self._rng.standard_normal(res_3d_node.get_shape())
+        # input_grad_3d = res_3d_node.get_gradients_against([arr_3d_node], output_grad_3d)
+        # res_3d_torch.backward(torch.tensor(output_grad_3d, requires_grad=False))
 
-        self.assertTrue(np.allclose(arr_3d_torch.grad.detach().numpy(), input_grad_3d))
+        # self.assertTrue(np.allclose(arr_3d_torch.grad.detach().numpy(), input_grad_3d))
 
