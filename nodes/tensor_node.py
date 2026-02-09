@@ -33,31 +33,44 @@ class TensorNode(ABC):
         raise NotImplementedError()
     
     def get_gradients_against(self, leaves: list[ConstantNode], output_gradient: np.ndarray | None = None):
-        print(f"get_gradients_against called on {id(self) if not hasattr(self, 'label') else getattr(self, 'label')}")
-        results = [np.zeros(leaf.get_shape()) for leaf in leaves]
-        inputs_grads = self.get_input_gradients(output_gradient)
-        for input_grad, input_ in zip(inputs_grads, self.get_direct_dependencies()):
-            grads = input_.get_gradients_against(leaves, input_grad)
-            for i in range(len(grads)):
-                # vaguely: according to chain rule, gradients add up
-                # TODO: understand more formally
-                results[i] += grads[i]
-        return results
-    
-    @final
-    def get_input_gradients(self, output_gradient: np.ndarray | None = None) -> list[np.ndarray]:
-        """
-        Returns "local gradients" of inputs given the gradient of the output
-        in order corresponding to the return value of `get_direct_dependencies`.
-        """
         shape = self.get_shape()
         if output_gradient is None:
             assert functools.reduce(lambda a, b: a * b, shape, 1) == 1, "`output_gradient` is optional only for nodes with scalar outputs"
             output_gradient = np.ones(shape, dtype=np.float32)
         assert output_gradient.shape == shape, "`output_gradient` must have the same shape as the output of the given node"
-        return self._get_input_gradients(output_gradient)
+
+        ordering: list[TensorNode] = []
+        gradients: dict[TensorNode, np.ndarray] = {}
+
+        def build_topo(node: TensorNode):
+            if node in gradients:
+                return
+            if not node.get_leaf_dependencies().intersection(leaves):
+                return
+            
+            gradients[node] = np.zeros(node.get_shape())
+            for dep in node.get_direct_dependencies():
+                build_topo(dep)
+            ordering.append(node)
+
+        build_topo(self)
+        gradients[self] = output_gradient
+
+        for node in reversed(ordering):
+            input_grads = node._get_input_gradients(gradients[node])
+            direct_deps = node.get_direct_dependencies()
+            for grad, dep in zip(input_grads, direct_deps):
+                if dep in gradients:
+                    gradients[dep] += grad
+
+        return [gradients[leaf] for leaf in leaves]
+
     @abstractmethod
     def _get_input_gradients(self, output_gradient: np.ndarray) -> list[np.ndarray]:
+        """
+        Returns "local gradients" of inputs given the gradient of the output
+        in order corresponding to the return value of `get_direct_dependencies`.
+        """
         raise NotImplementedError()
     
     @abstractmethod
