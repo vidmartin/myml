@@ -19,9 +19,9 @@ The features that are already implemented:
     - batch normalization
 - convolutions (although they're quite slow)
 
-## TODO list
+## Work in proress
 
-The features currently not implemented that I intend to add:
+The features that are work in progress:
 
 - recurrent neural networks, LSTM
 - attention
