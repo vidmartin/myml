@@ -22,6 +22,16 @@ class PermutationTestCase(unittest.TestCase):
                 permutation.Permutation.identity(i)
             )
 
+    def test_swap(self):
+        self.assertEqual(
+            permutation.Permutation.swap((1,2), 4).permutation,
+            (0, 2, 1, 3)
+        )
+        self.assertEqual(
+            permutation.Permutation.swap((1,3), 5).permutation,
+            (0, 3, 2, 1, 4)
+        )
+
     def test_bringing(self):
         arr = np.arange(5 ** 5).reshape((5,) * 5)
 

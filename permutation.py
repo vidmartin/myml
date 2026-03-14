@@ -56,3 +56,11 @@ class Permutation:
         """Return the permutation that brings to back the selected indices."""
         selected = normalize_indices(selected, n_indices)
         return Permutation(tuple(i for i in range(n_indices) if i not in selected) + selected)
+
+    @staticmethod
+    def swap(selected: tuple[int, int], n_indices: int) -> Permutation:
+        """Return the permutation that just swaps the two selected indices."""
+        selected = normalize_indices(selected, n_indices)
+        i1, i2 = selected
+        d = { i1: i2, i2: i1 }
+        return Permutation(tuple(d.get(i, i) for i in range(n_indices)))
