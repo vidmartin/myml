@@ -2,6 +2,7 @@
 from __future__ import annotations
 from typing import *
 import numpy as np
+import itertools
 from node_visitor.node_visitor import NodeVisitor
 from nodes.tensor_node import TensorNode
 from nodes.lazy_dependent_node import LazyDependentNode
@@ -14,20 +15,31 @@ class TensorDotNode(LazyDependentNode):
         lhs: TensorNode,
         rhs: TensorNode,
         n_axes_to_contract: int,
+        n_batch_axes: int = 0,
     ):
         super().__init__([lhs, rhs])
 
         lhs_sh = lhs.get_shape()
         rhs_sh = rhs.get_shape()
-        assert len(lhs_sh) >= n_axes_to_contract
-        assert len(rhs_sh) >= n_axes_to_contract
-        assert all(lhs_sh[-n_axes_to_contract + i] == rhs_sh[i] for i in range(n_axes_to_contract)), \
-            f"the shapes of the inputs aren't compatible with TensorDotNode; lhs shape is {lhs_sh}, rhs shape is {rhs_sh}"
+        assert len(lhs_sh) >= n_axes_to_contract + n_batch_axes
+        assert len(rhs_sh) >= n_axes_to_contract + n_batch_axes
+        assert lhs_sh[:n_batch_axes] == rhs_sh[:n_batch_axes], \
+            f"the batch axes of inputs to TensorDotNode aren't compatible; lhs shape is {lhs_sh}, rhs shape is {rhs_sh}"
+        assert lhs_sh[(-n_axes_to_contract):] == rhs_sh[n_batch_axes:(n_batch_axes + n_axes_to_contract)], \
+            f"the contracted axes of inputs to TensorDotNode aren't compatible; lhs shape is {lhs_sh}, rhs shape is {rhs_sh}"
 
         self._lhs = lhs
         self._rhs = rhs
         self._n_axes_to_contract = n_axes_to_contract
-        self._shape = lhs_sh[:-n_axes_to_contract] + rhs_sh[n_axes_to_contract:]
+        self._n_batch_axes = n_batch_axes
+        self._shape = lhs_sh[:-n_axes_to_contract] + rhs_sh[(n_batch_axes + n_axes_to_contract):]
+
+        # generate arrays used to construct einsum args:
+        counter = itertools.count()
+        self._batch_axes_identifiers = list(itertools.islice(counter, self._n_batch_axes))
+        self._lhs_index_axes_identifiers = list(itertools.islice(counter, len(lhs_sh) - self._n_batch_axes - self._n_axes_to_contract))
+        self._rhs_index_axes_identifiers = list(itertools.islice(counter, len(rhs_sh) - self._n_batch_axes - self._n_axes_to_contract))
+        self._contracted_axes_identifiers = list(itertools.islice(counter, self._n_axes_to_contract))
     
     @override
     def get_shape(self):
@@ -36,31 +48,28 @@ class TensorDotNode(LazyDependentNode):
     def _get_value(self) -> np.ndarray:
         lhs_v = self._lhs.get_value()
         rhs_v = self._rhs.get_value()
-        return np.tensordot(lhs_v, rhs_v, self._n_axes_to_contract)
+
+        return np.einsum(
+            lhs_v, self._batch_axes_identifiers + self._lhs_index_axes_identifiers + self._contracted_axes_identifiers,
+            rhs_v, self._batch_axes_identifiers + self._contracted_axes_identifiers + self._rhs_index_axes_identifiers,
+            self._batch_axes_identifiers + self._lhs_index_axes_identifiers + self._rhs_index_axes_identifiers
+        )
     
     @override
     def _get_input_gradients(self, output_gradient):
-        lhs_sh, rhs_sh = self._lhs.get_shape(), self._rhs.get_shape()
-        n_lhs_free_axes, n_rhs_free_axes = \
-            len(lhs_sh) - self._n_axes_to_contract, \
-            len(rhs_sh) - self._n_axes_to_contract
-        lhs_v, rhs_v = self._lhs.get_value(), self._rhs.get_value()
+        lhs_v = self._lhs.get_value()
+        rhs_v = self._rhs.get_value()
+        
         return [
-            np.tensordot(
-                output_gradient,
-                rhs_v.transpose(
-                    tuple(range(self._n_axes_to_contract, len(rhs_sh))) + \
-                    tuple(range(self._n_axes_to_contract))
-                ),
-                n_rhs_free_axes
+            np.einsum(
+                output_gradient, self._batch_axes_identifiers + self._lhs_index_axes_identifiers + self._rhs_index_axes_identifiers,
+                rhs_v, self._batch_axes_identifiers + self._contracted_axes_identifiers + self._rhs_index_axes_identifiers,
+                self._batch_axes_identifiers + self._lhs_index_axes_identifiers + self._contracted_axes_identifiers
             ),
-            np.tensordot(
-                lhs_v.transpose(
-                    tuple(range(n_lhs_free_axes, len(lhs_sh))) + \
-                    tuple(range(n_lhs_free_axes))
-                ),
-                output_gradient,
-                n_lhs_free_axes
+            np.einsum(
+                output_gradient, self._batch_axes_identifiers + self._lhs_index_axes_identifiers + self._rhs_index_axes_identifiers,
+                lhs_v, self._batch_axes_identifiers + self._lhs_index_axes_identifiers + self._contracted_axes_identifiers,
+                self._batch_axes_identifiers + self._contracted_axes_identifiers + self._rhs_index_axes_identifiers
             )
         ]
     
