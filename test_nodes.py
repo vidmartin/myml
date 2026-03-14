@@ -85,6 +85,23 @@ class NodesTestCase(unittest.TestCase):
         self.assertTrue(np.allclose(A_grad, A_torch.grad.detach().numpy()))
         self.assertTrue(np.allclose(B_grad, B_torch.grad.detach().numpy()))
 
+    def test_tensordot_batched(self) -> None:
+        A, B = [self._rng.random((4, 4, 4, 4)) for _ in range(2)]
+        output_grad = self._rng.random((4, 4, 4))
+
+        A_torch, B_torch = [torch.tensor(arr, requires_grad=True) for arr in (A, B)]
+        out_torch: torch.Tensor = torch.einsum("ijkl,iklm->ijm", A_torch, B_torch)
+        out_torch.backward(torch.tensor(output_grad))
+
+        A_node, B_node = [nodes.ConstantNode(arr) for arr in (A, B)]
+        out_node = nodes.TensorDotNode(A_node, B_node, 2, n_batch_axes=1)
+        A_grad, B_grad = out_node.get_gradients_against([A_node, B_node], output_grad)
+
+        self.assertTrue(np.allclose(out_node.get_value(), out_torch.detach().numpy()))
+
+        self.assertTrue(np.allclose(A_grad, A_torch.grad.detach().numpy()))
+        self.assertTrue(np.allclose(B_grad, B_torch.grad.detach().numpy()))
+
     def test_transpose(self) -> None:
         A = self._rng.random((4,) * 6)
         output_grad = self._rng.random(A.shape)
