@@ -58,6 +58,10 @@ class ConvertToTorchElementwiseVisitor(ElementwiseVisitor):
         dep, = self._deps
         return torch.relu(dep)
     @override
+    def visit_tanh(self, obj):
+        dep, = self._deps
+        return torch.tanh(dep)
+    @override
     def visit_cross_log(self, obj):
         lhs, rhs = self._deps
         res = lhs * torch.log(rhs)

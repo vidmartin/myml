@@ -43,6 +43,9 @@ class ElementwiseVisitor(ABC, Generic[TReturn]):
     def visit_relu(self, obj: elementwise.ElementwiseReLU) -> TReturn:
         raise NotImplementedError()
     @abstractmethod
+    def visit_tanh(self, obj: elementwise.ElementwiseTanH) -> TReturn:
+        raise NotImplementedError()
+    @abstractmethod
     def visit_cross_log(self, obj: elementwise.ElementwiseCrossLog) -> TReturn:
         raise NotImplementedError()
     @abstractmethod

@@ -250,7 +250,7 @@ class ElementwiseTanH(ElementwiseUnary):
     
     @override
     def accept(self, visitor):
-        raise NotImplementedError() # TODO
+        visitor.visit_tanh(self)
 
 @dataclasses.dataclass
 class ElementwiseCrossLog(ElementwiseFunction):
