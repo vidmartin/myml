@@ -14,3 +14,4 @@ from neural_network.rnn import RNNModule
 from neural_network.lstm import LSTMModule, LSTMOutputMode
 from neural_network.select_last_state import SelectLastStateModule
 from neural_network.self_attention_head import SelfAttentionHead
+from neural_network.multihead_attention import MultiheadAttention
