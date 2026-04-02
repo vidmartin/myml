@@ -466,6 +466,8 @@ MULTICHANNEL_TRANSPOSED_CONVOLUTION_FUNCTIONS_BY_VERSION: Dict[int, Callable[[np
     2: multichannel_transposed_convolution_v2,
 }
 
+def xavier_init(shape: tuple[int, ...], dtype: np.dtype, rng: np.random.Generator):
+    return (rng.random(shape, dtype=dtype) * 2 - 1.0) * (6.0 / sum(shape)) ** 0.5
 
 T = TypeVar("T")
 if False:

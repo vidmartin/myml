@@ -35,3 +35,18 @@ class NeuralNetworkVisitor(ABC, Generic[TResult]):
     @abstractmethod
     def visit_sequential(self, module: neural_network.SequentialModule) -> TResult:
         raise NotImplementedError()
+    @abstractmethod
+    def visit_lstm(self, module: neural_network.LSTMModule) -> TResult:
+        raise NotImplementedError()
+    @abstractmethod
+    def visit_multihead_attention(self, module: neural_network.MultiheadAttention) -> TResult:
+        raise NotImplementedError()
+    @abstractmethod
+    def visit_rnn(self, module: neural_network.RNNModule) -> TResult:
+        raise NotImplementedError()
+    @abstractmethod
+    def visit_select_last_state(self, module: neural_network.SelectLastStateModule) -> TResult:
+        raise NotImplementedError()
+    @abstractmethod
+    def visit_self_attention_head(self, module: neural_network.SelfAttentionHead) -> TResult:
+        raise NotImplementedError()

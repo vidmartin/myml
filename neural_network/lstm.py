@@ -173,4 +173,4 @@ class LSTMModule(NeuralNetwork[nodes.TensorNode]):
 
     @override
     def accept(self, visitor: NeuralNetworkVisitor[TResult]) -> TResult:
-        raise NotImplementedError() # TODO
+        return visitor.visit_lstm(self)

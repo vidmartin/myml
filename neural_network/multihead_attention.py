@@ -10,6 +10,8 @@ import permutation
 
 WO = "WO"
 
+TResult = TypeVar("TResult")
+
 class MultiheadAttention(NeuralNetwork[nodes.TensorNode]):
     def __init__(
         self,
@@ -70,5 +72,5 @@ class MultiheadAttention(NeuralNetwork[nodes.TensorNode]):
             } | { WO: wo_param_node }
         )
     @override
-    def accept(self, visitor: NeuralNetworkVisitor[nodes.TensorNode]) -> nodes.TensorNode:
-        raise NotImplementedError() # TODO
+    def accept(self, visitor: NeuralNetworkVisitor[TResult]) -> TResult:
+        return visitor.visit_multihead_attention(self)

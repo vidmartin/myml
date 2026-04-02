@@ -33,4 +33,4 @@ class SelectLastStateModule(NeuralNetwork[nodes.TensorNode]):
             return ComputationalGraph(output_node, {})
     @override
     def accept(self, visitor: NeuralNetworkVisitor[TResult]) -> TResult:
-        raise NotImplementedError() # TODO
+        return visitor.visit_select_last_state(self)

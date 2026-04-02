@@ -11,6 +11,8 @@ WQ = "WQ"
 WK = "WK"
 WV = "WV"
 
+TResult = TypeVar("TResult")
+
 class SelfAttentionHead(NeuralNetwork[nodes.TensorNode]):
     def __init__(self, d_token_embedding: int, d_key: int, d_value: int):
         self._d_token_embedding = d_token_embedding
@@ -66,6 +68,5 @@ class SelfAttentionHead(NeuralNetwork[nodes.TensorNode]):
             }
         )
     @override
-    def accept(self, visitor: NeuralNetworkVisitor[nodes.TensorNode]) -> nodes.TensorNode:
-        raise NotImplementedError() # TODO
-        
+    def accept(self, visitor: NeuralNetworkVisitor[TResult]) -> TResult:
+        return visitor.visit_self_attention_head(self)
